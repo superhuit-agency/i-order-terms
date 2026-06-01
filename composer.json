@@ -2,7 +2,7 @@
 	"name": "igorcode/i-order-terms",
 	"description": "I Order Terms - WordPress plugin",
 	"homepage": "https://github.com/IgorCode/i-order-terms",
-	"type": "project",
+	"type": "wordpress-plugin",
 	"license": "GPL-2.0-only",
 	"authors": [
 		{
