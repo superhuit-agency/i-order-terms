@@ -6,7 +6,7 @@ on:
 
 jobs:
   deploy:
-    name: Deploy to WP.org
+    name: Release to release-belt
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -19,16 +19,24 @@ jobs:
           mkdir -p release/trunk
           grunt build:release
 
-      - name: WordPress Plugin Deploy
-        id: deploy
-        uses: 10up/action-wordpress-plugin-deploy@stable
+      - name: Archive release
+        shell: bash
+        run: cd release/trunk && zip -qq -r ../../${{ github.event.repository.name }}.zip .
+
+      - name: Upload ZIP to Release Belt (optional)
+        uses: ./.github/actions/publish-release-belt
         with:
-          generate-zip: true
-          dry-run: false
-        env:
-          BUILD_DIR: ./release/trunk
-          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          release_tag: ${{ github.ref_name }}
+          zip_file: ${{ github.event.repository.name }}.zip
+          package_slug: ${{ github.event.repository.name }}
+          package_vendor: igorcode
+          package_type: wordpress-plugin
+          host: ${{ secrets.RELEASE_BELT_HOST }}
+          user: ${{ secrets.RELEASE_BELT_USER }}
+          port: ${{ secrets.RELEASE_BELT_PORT }}
+          ssh_key: ${{ secrets.RELEASE_BELT_PUBLISH_PRIVATE_KEY }}
+          root_path: ${{ secrets.RELEASE_BELT_PATH }}
+
 
       # After the deploy, we also want to create a zip and upload it to the release on GitHub. We don't want
       # users to have to go to the repository to find our plugin :).
